@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>📦 My Auctions</h2>
+  <p>
+    <a class="btn-primary" href="{{ url_for('create_auction') }}">+ Create Auction</a>
+  </p>
+
+  <div class="auction-grid">
+    {% for auction in auctions %}
+      <div class="auction-card">
+        {% if auction['image'] %}
+          <img class="auction-img" src="{{ url_for('static', filename='uploads/' ~ auction['image']) }}" alt="Auction Image">
+        {% else %}
+          <img class="auction-img" src="{{ url_for('static', filename='uploads/default.png') }}" alt="Auction Image">
+        {% endif %}
+
+        <div class="auction-info">
+          <h3>{{ auction['title'] }}</h3>
+          <p>{{ auction['description'] }}</p>
+          <p><b>Min Price:</b> ₹{{ auction['min_price'] }}</p>
+
+          <p>
+            <b>Highest Bid:</b>
+            {% if auction['highest_bid'] > 0 %}
+              ₹{{ auction['highest_bid'] }}
+            {% else %}
+              <span class="muted">No bids yet</span>
+            {% endif %}
+          </p>
+
+          <!-- ✅ Winner Info -->
+          {% if auction['is_ended'] %}
+            {% if auction['highest_bidder'] %}
+              <p class="text-success">
+                <b>🏆 Winner:</b> 🎉 {{ auction['highest_bidder'] }}  
+                <span class="text-muted">(₹{{ auction['highest_bid'] }})</span>
+              </p>
+            {% else %}
+              <p class="text-danger"><b>🏆 Winner:</b> No bids placed</p>
+            {% endif %}
+          {% endif %}
+
+          <p><b>Start:</b> {{ auction['start_time'] }} → <b>End:</b> {{ auction['end_time'] }}</p>
+          <p><b>Time left:</b>
+            <span data-countdown
+                  data-seconds-left="{{ auction['seconds_left'] }}"
+                  data-end-iso="{{ auction['end_iso'] }}"></span>
+          </p>
+
+          <div class="auction-actions">
+            <a class="btn-secondary" href="{{ url_for('view_bids', auction_id=auction['id']) }}">👁 View Bids</a>
+            
+            <!-- ✅ Show Message button only if auction ended and winner exists -->
+            {% if auction['is_ended'] and auction['highest_bidder'] %}
+              <a class="btn-primary" href="{{ url_for('messages', username=auction['highest_bidder']) }}">
+                💬 Message {{ auction['highest_bidder'] }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p class="muted">No auctions created yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

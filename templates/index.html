@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  
+  <!-- Hero Section -->
+  <div class="hero">
+    <h1>🏷️ Welcome to Private Auction</h1>
+    <p class="subtitle">Register as a <b>seller</b> to create auctions, or as a <b>bidder</b> to join and bid in real time.</p>
+  </div>
+
+  <!-- Latest Auctions -->
+  <h2 class="section-title">🔥 Latest Auctions</h2>
+  <div class="auction-grid">
+    {% for a in auctions %}
+      <div class="auction-card">
+        <div class="img-wrap">
+          {% if a['image'] %}
+            <img class="auction-img" src="{{ url_for('static', filename='uploads/' ~ a['image']) }}" alt="">
+          {% else %}
+            <img class="auction-img" src="{{ url_for('static', filename='uploads/default.png') }}" alt="">
+          {% endif %}
+        </div>
+        <div class="auction-info">
+          <h3>{{ a['title'] }}</h3>
+          <p class="desc">{{ a['description'] }}</p>
+          <p><b>Min Price:</b> ${{ "%.2f"|format(a['min_price']|float) }}</p>
+          <p><b>Ends:</b> {{ a['end_time'] }}</p>
+          {% if session.get('role') == 'bidder' %}
+            <a href="{{ url_for('auction_detail', auction_id=a['id']) }}" class="btn-primary">💰 View & Bid</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <p class="muted">No auctions yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+/* Hero Section */
+.hero {
+  text-align: center;
+  margin: 40px 0 30px;
+}
+.hero h1 {
+  font-size: 2.4em;
+  margin-bottom: 10px;
+}
+.hero .subtitle {
+  color: #666;
+  font-size: 1.1em;
+}
+
+/* Section Title */
+.section-title {
+  margin: 20px 0;
+  font-size: 1.5em;
+  border-left: 5px solid #007bff;
+  padding-left: 10px;
+}
+
+/* Auction Grid */
+.auction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.auction-card {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.auction-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+.img-wrap {
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+}
+.auction-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auction-info {
+  padding: 15px;
+  flex: 1;
+}
+.auction-info h3 {
+  margin: 0 0 8px;
+}
+.auction-info .desc {
+  color: #555;
+  font-size: 0.95em;
+  margin-bottom: 8px;
+}
+</style>
+{% endblock %}

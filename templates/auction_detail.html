@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+
+  <h2 class="mb-4 text-center">{{ auction['title'] }}</h2> <!-- auction title -->
+
+  <div class="row g-4">
+    <!-- Image -->
+    <div class="col-md-5">
+      <div class="card shadow-sm border-0 rounded-4">
+        {% if auction['image'] %}
+          <img src="{{ url_for('static', filename='uploads/' ~ auction['image']) }}" 
+               class="card-img-top rounded-top-4" 
+               alt="Auction Image"
+               style="object-fit: cover; height: 300px;">
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center bg-light rounded-top-4"
+               style="height: 300px;">
+            <span class="text-muted">No Image Available</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-md-7">
+      <div class="card shadow-sm border-0 rounded-4 p-4 h-100">
+        <p><strong>👤 Seller:</strong> {{ auction['seller_name'] }} ({{ auction['seller_username'] }})</p>
+        <p><strong>📝 Description:</strong> {{ auction['description'] }}</p>
+        <p><strong>💲 Minimum Price:</strong> ${{ auction['min_price'] }}</p>
+        <p><strong>⏳ Start Time:</strong> {{ auction['start_time'] }}</p>
+        
+        <!-- Countdown -->
+        <p><strong>⌛ Ends:</strong> {{ auction['end_time'] }}</p>
+        <p><strong>⏱️ Time remaining:</strong>
+          <span class="badge bg-dark"
+                data-countdown
+                data-seconds-left="{{ auction['seconds_left'] }}"
+                data-end-iso="{{ auction['end_iso'] }}"></span>
+        </p>
+
+        <!-- Highest Bid -->
+        {% if bids %}
+          <p class="highest-bid mt-3">💰 Current Highest Bid: <strong>${{ bids[0]['amount'] }}</strong> by {{ bids[0]['name'] }} ({{ bids[0]['username'] }})</p>
+        {% else %}
+          <p class="text-muted mt-3">💰 No bids placed yet.</p>
+        {% endif %}
+
+        <!-- Winner (only after auction ends) -->
+        {% if auction['is_ended'] %}
+          {% if bids %}
+            <p class="text-success"><b>🏆 Winner:</b> {{ bids[0]['name'] }} ({{ bids[0]['username'] }})</p>
+          {% else %}
+            <p class="text-danger"><b>🏆 Winner:</b> No bids placed</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Bid Form (only if logged in and auction not ended) -->
+  {% if session.get('user_id') and not auction['is_ended'] %}
+  <div class="mt-4">
+    <form method="POST" class="input-group">
+      <input type="number" step="0.01" name="amount" class="form-control" placeholder="Enter your bid" required>
+      <button type="submit" class="btn btn-primary">Place Bid</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Bids Table -->
+  <h3 class="mt-5">📑 All Bids</h3>
+  {% if bids %}
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle mt-3">
+        <thead class="table-light">
+          <tr>
+            <th>Bidder</th>
+            <th>Amount</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bids %}
+          <tr>
+            <td>{{ b['name'] }} ({{ b['username'] }})</td>
+            <td>${{ b['amount'] }}</td>
+            <td>{{ b['created_at'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No bids yet.</p>
+  {% endif %}
+</div>
+
+<style>
+.highest-bid {
+  font-size: 1.2em;
+  color: #007bff;
+  font-weight: bold;
+}
+</style>
+{% endblock %}

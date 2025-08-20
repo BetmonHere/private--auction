@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>🔔 Notifications</h2>
+
+  {% if notifications %}
+    <div class="noti-list">
+      {% for n in notifications %}
+        <div class="noti-card {% if not n['read'] %}unread{% endif %}">
+          <div class="noti-header">
+            <span class="time">{{ n['time'] }}</span>
+          </div>
+          <div class="noti-body">
+            <p class="text">{{ n['message'] }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No notifications yet.</p>
+  {% endif %}
+</div>
+
+<style>
+.noti-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.noti-card {
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: 0.2s;
+}
+
+.noti-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.noti-card.unread {
+  border-left: 4px solid #007bff;
+  background: #f0f6ff;
+}
+
+.noti-header {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.noti-card .time {
+  font-size: 0.8em;
+  color: #777;
+}
+
+.noti-card .text {
+  margin: 6px 0 0;
+  color: #333;
+}
+
+.empty {
+  color: #888;
+  font-style: italic;
+  margin-top: 20px;
+}
+</style>
+{% endblock %}

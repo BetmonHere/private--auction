@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>🛡️ Admin Dashboard</h2>
+
+  <h3>Users</h3>
+  <table class="table">
+    <thead><tr><th>ID</th><th>Username</th><th>Role</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+        <tr><td>{{ u['id'] }}</td><td>{{ u['username'] }}</td><td>{{ u['role'] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Auctions</h3>
+  <table class="table">
+    <thead>
+      <tr><th>ID</th><th>Title</th><th>Seller</th><th>Min</th><th>Ends</th><th>Winner</th></tr>
+    </thead>
+    <tbody>
+      {% for a in auctions %}
+        <tr>
+          <td>{{ a['id'] }}</td>
+          <td>{{ a['title'] }}</td>
+          <td>{{ a['seller_name'] }}</td>
+          <td>${{ "%.2f"|format(a['min_price']|float) }}</td>
+          <td>{{ a['end_time'] }}</td>
+          <td>
+            {% if a['winner_id'] %}
+              {{ users_map.get(a['winner_id'], 'Unknown') }}
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Bids</h3>
+  <table class="table">
+    <thead>
+      <tr><th>ID</th><th>Auction</th><th>Bidder</th><th>Amount</th><th>Time</th></tr>
+    </thead>
+    <tbody>
+      {% for b in bids %}
+        <tr>
+          <td>{{ b['id'] }}</td>
+          <td>{{ b['auction_title'] }}</td>
+          <td>{{ b['bidder_name'] }}</td>
+          <td>${{ "%.2f"|format(b['amount']|float) }}</td>
+          <td>{{ b['timestamp'] }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

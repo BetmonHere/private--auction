@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>💬 Chat with {{ receiver }}</h2>
+
+  <!-- Chat Box -->
+  <div class="chat-box" id="chatBox">
+    {% if msgs %}
+      {% for sender, content, time in msgs %}
+        <div class="chat-message {% if sender == session['username'] %}sent{% else %}received{% endif %}">
+          <div class="bubble">
+            <p class="text">{{ content }}</p>
+            <small class="time">{{ time }}</small>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="empty-chat">No messages yet. Start the conversation 👋</p>
+    {% endif %}
+  </div>
+
+  <!-- Chat Form -->
+  <form method="POST" class="chat-form">
+    <input type="text" name="content" placeholder="Type your message..." autocomplete="off" required>
+    <button type="submit" class="btn-primary">➤</button>
+  </form>
+</div>
+
+<style>
+.container {
+  max-width: 700px;
+  margin: auto;
+}
+
+h2 {
+  margin-bottom: 15px;
+}
+
+.chat-box {
+  border: 1px solid #ddd;
+  border-radius: 16px;
+  padding: 15px;
+  height: 450px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #fafafa, #fdfdfd);
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-chat {
+  color: #888;
+  text-align: center;
+  padding: 20px 0;
+  font-style: italic;
+}
+
+.chat-message {
+  display: flex;
+  margin: 8px 0;
+}
+
+.chat-message .bubble {
+  padding: 10px 14px;
+  border-radius: 18px;
+  max-width: 70%;
+  word-wrap: break-word;
+  position: relative;
+  font-size: 0.95em;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  line-height: 1.4;
+}
+
+.chat-message.sent {
+  justify-content: flex-end;
+}
+
+.chat-message.sent .bubble {
+  background: #007bff;
+  color: white;
+  border-bottom-right-radius: 6px;
+  animation: slideInRight 0.3s ease;
+}
+
+.chat-message.received {
+  justify-content: flex-start;
+}
+
+.chat-message.received .bubble {
+  background: #e5e5ea;
+  color: black;
+  border-bottom-left-radius: 6px;
+  animation: slideInLeft 0.3s ease;
+}
+
+.text {
+  margin: 0;
+}
+
+.time {
+  font-size: 0.7em;
+  opacity: 0.7;
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+}
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+}
+
+.chat-form input {
+  flex: 1;
+  padding: 12px 15px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 1em;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.chat-form input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 6px rgba(0,123,255,0.3);
+}
+
+.chat-form button {
+  border-radius: 50%;
+  padding: 0 14px;
+  font-size: 1.2em;
+}
+  
+/* Animations for nicer feel */
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+</style>
+
+<script>
+  // Auto scroll to bottom
+  const chatBox = document.getElementById("chatBox");
+  if (chatBox) {
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>📬 Conversation with {{ other_user }}</h2>
+
+  <div class="chat-box" id="chat-box">
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="chat-msg {% if msg['sender'] == session['username'] %}me{% else %}other{% endif %}">
+          <p class="meta">
+            <strong>{{ msg['sender'] }}</strong> 
+            <span>{{ msg['time'] }}</span>
+          </p>
+          <p class="text">{{ msg['content'] }}</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="no-msg">No messages yet. Start the conversation 👋</p>
+    {% endif %}
+  </div>
+
+  <form method="POST" class="chat-form">
+    <input type="text" name="content" placeholder="Type your message..." required autocomplete="off">
+    <button type="submit" class="btn-primary">Send</button>
+  </form>
+</div>
+
+<style>
+.chat-box {
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  padding: 15px;
+  height: 400px;
+  overflow-y: auto;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.no-msg {
+  text-align: center;
+  color: #888;
+  margin-top: 150px;
+}
+
+.chat-msg {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  max-width: 70%;
+  word-wrap: break-word;
+}
+
+.chat-msg.me {
+  background: #007bff;
+  color: #fff;
+  margin-left: auto;
+  text-align: right;
+}
+
+.chat-msg.other {
+  background: #eaeaea;
+  color: #333;
+  margin-right: auto;
+}
+
+.chat-msg .meta {
+  font-size: 0.75em;
+  opacity: 0.8;
+  margin-bottom: 3px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+}
+
+.chat-form input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+</style>
+
+<script>
+// Auto-scroll chat to bottom
+const chatBox = document.getElementById("chat-box");
+if (chatBox) {
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+</script>
+{% endblock %}

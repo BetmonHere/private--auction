@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Auction Site</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <style>
+    /* Flash notification styling */
+    .flash-wrap {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      z-index: 1050;
+    }
+    .flash {
+      background: #0d6efd;
+      color: #fff;
+      padding: 12px 20px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Full height layout + sticky footer */
+    html, body {
+      height: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    /* Footer */
+    footer {
+      background: #212529;
+      color: #bbb;
+      padding: 15px 0;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    /* Winner label */
+    .winner-label {
+      font-weight: bold;
+      color: #198754;
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">🔐 Private Auction</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav align-items-center">
+          {% if session.get('user_id') %}
+            <li class="nav-item me-3 text-light">
+              Hi, <strong>{{ session.get('username') }}</strong> ({{ session.get('role') }})
+            </li>
+
+            {% if session.get('role') == 'seller' %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard_seller') }}">📦 Seller Dashboard</a></li>
+            {% elif session.get('role') == 'bidder' %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard_bidder') }}">💰 Bidder Dashboard</a></li>
+            {% elif session.get('role') == 'admin' %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard_admin') }}">⚙️ Admin Panel</a></li>
+            {% endif %}
+
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('messages', username=session.get('username')) }}">💬 Messages</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('notifications') }}">🔔 Notifications</a></li>
+            <li class="nav-item"><a class="btn btn-outline-danger ms-2" href="{{ url_for('logout') }}">Logout</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+            <li class="nav-item"><a class="btn btn-success ms-2" href="{{ url_for('register') }}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- FLASH MESSAGES -->
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-wrap">
+        {% for m in messages %}
+          <div class="flash">{{ m }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- MAIN CONTENT -->
+  <main class="container py-4">
+    <div id="auction-list">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2025 Private Auction</span>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  
+
+  <!-- Countdown Timer Helper -->
+  <script>
+    function startCountdown() {
+      document.querySelectorAll("[data-countdown]").forEach(el => {
+        const endIso = el.getAttribute("data-end-iso");
+        const winner = el.getAttribute("data-winner");
+        const target = new Date(endIso).getTime();
+
+        function update() {
+          const now = new Date().getTime();
+          const diff = target - now;
+
+          if (diff <= 0) {
+            el.innerHTML = `⏰ Ended ${
+              winner ? "<span class='winner-label'>(Winner: " + winner + ")</span>" 
+                     : "<span class='text-muted'></span>"
+            }`;
+            return;
+          }
+
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+          el.textContent =
+            (d > 0 ? d + "d " : "") +
+            ("0" + h).slice(-2) + ":" +
+            ("0" + m).slice(-2) + ":" +
+            ("0" + s).slice(-2);
+
+          setTimeout(update, 1000);
+        }
+
+        update();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", startCountdown);
+  </script>
+
+  <!-- AUTO-REFRESH AUCTION LIST -->
+ 
+</body>
+</html>
